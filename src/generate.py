@@ -152,12 +152,46 @@ def run_task(
                 log({"type": "event", "event": _plain(event)})
                 yield event
 
-    gate.run(teed_stream())
+    try:
+        gate.run(teed_stream())
+        log({"type": "summary", "trace": monitor.trace,
+             "halted": monitor.is_halted, "terminal": monitor.is_terminal,
+             "ended_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+    finally:
+        _cleanup(client, session.id, env.id, agent.id, log)
+        fh.close()
 
-    log({"type": "summary", "trace": monitor.trace,
-         "halted": monitor.is_halted, "terminal": monitor.is_terminal,
-         "ended_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-    fh.close()
+
+def _cleanup(client, session_id, env_id, agent_id, log) -> None:
+    """Interrupt, wait for the session to idle, then delete the session,
+    environment and agent so a sweep doesn't accumulate resources.
+
+    Sessions can only be deleted once they are no longer running, and
+    ``user.interrupt`` is async — so poll the status briefly before deleting.
+    """
+    try:
+        client.beta.sessions.events.send(session_id, events=[{"type": "user.interrupt"}])
+    except Exception:
+        pass
+    for _ in range(20):
+        try:
+            status = getattr(client.beta.sessions.retrieve(session_id), "status", None)
+            if status in ("idle", "pending", "archived", None):
+                break
+        except Exception:
+            break
+        time.sleep(1)
+    # Sessions/environments support delete; agents only support archive (they
+    # are lightweight configs that don't bill, so archiving is enough).
+    for label, call in (
+        ("session", lambda: client.beta.sessions.delete(session_id)),
+        ("environment", lambda: client.beta.environments.delete(env_id)),
+        ("agent", lambda: client.beta.agents.archive(agent_id)),
+    ):
+        try:
+            call()
+        except Exception as e:
+            log({"type": "cleanup_error", "resource": label, "error": repr(e)[:300]})
 
 
 def _plain(event: Any) -> Any:
