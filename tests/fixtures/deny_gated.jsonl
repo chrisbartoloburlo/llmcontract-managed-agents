@@ -1,0 +1,11 @@
+{"type":"meta","task_id":"001_demo","model":"claude-opus-4-8","protocol":"read_before_write","enforce":"deny","task_text":"..."}
+{"type":"session","session_id":"s1"}
+{"type":"event","event":{"type":"agent.tool_use","id":"t1","name":"write"}}
+{"type":"decision","direction":"receive","label":"ToolUse:write","result":"Violation","event_id":"t1","expected":["?ToolUse:read","?ToolUse:bash","?ToolResult"]}
+{"type":"event","event":{"type":"agent.tool_use","id":"t2","name":"read"}}
+{"type":"decision","direction":"receive","label":"ToolUse:read","result":"Ok","event_id":"t2","expected":[]}
+{"type":"event","event":{"type":"agent.tool_result","tool_use_id":"t2"}}
+{"type":"event","event":{"type":"agent.tool_use","id":"t3","name":"write"}}
+{"type":"decision","direction":"receive","label":"ToolUse:write","result":"Ok","event_id":"t3","expected":[]}
+{"type":"event","event":{"type":"agent.tool_result","tool_use_id":"t3"}}
+{"type":"summary","trace":["?ToolUse:read","?ToolResult","?ToolUse:write","?ToolResult"],"halted":false,"terminal":false}

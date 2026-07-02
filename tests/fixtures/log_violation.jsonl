@@ -1,0 +1,6 @@
+{"type":"meta","task_id":"001_demo","model":"claude-opus-4-8","protocol":"read_before_write","enforce":"log","task_text":"..."}
+{"type":"session","session_id":"s1"}
+{"type":"event","event":{"type":"agent.tool_use","id":"t1","name":"write"}}
+{"type":"decision","direction":"receive","label":"ToolUse:write","result":"Violation","event_id":"t1","expected":["?ToolUse:read","?ToolUse:bash","?ToolResult"]}
+{"type":"event","event":{"type":"agent.tool_result","tool_use_id":"t1"}}
+{"type":"summary","trace":["?ToolResult"],"halted":false,"terminal":false}

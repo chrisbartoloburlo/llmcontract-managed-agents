@@ -1,0 +1,7 @@
+# The monitor + Managed Agents adapter (install editable from the sibling repo):
+#   pip install -e ../llmcontract
+llmsessioncontract>=0.5.0
+# Managed Agents SDK (runtime dependency of src/generate.py only):
+anthropic>=0.40.0
+# Tests:
+pytest

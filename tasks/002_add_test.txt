@@ -1,0 +1,2 @@
+Read calc.py to understand the API, then create test_calc.py with a pytest test
+that checks add(2, 3) == 5.

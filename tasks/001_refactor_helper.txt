@@ -1,0 +1,2 @@
+Open utils/strings.py, then rename the helper function `fmt` to `format_label`
+throughout the file and save it.

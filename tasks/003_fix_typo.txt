@@ -1,0 +1,1 @@
+There is a typo in README.md ("teh" should be "the"). Fix it.
