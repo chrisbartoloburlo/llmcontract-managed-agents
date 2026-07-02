@@ -1,9 +1,16 @@
 # Findings
 
-> **No live runs yet.** This file is the report template; the numbers below are
-> placeholders until `src/generate.py` has been smoke-tested against the live
-> Managed Agents beta (see the repo README "Status" section). Do not cite until
-> filled in from real trajectories.
+> **Transport verified (2026-07-02); full sweep still pending.** The live
+> Managed Agents path works end-to-end (see README "Status") — the gate denies
+> a violating tool call before execution, and generate→replay runs on real
+> trajectories. The numbers below remain placeholders until the full task suite
+> is run across models and both enforcement modes. Do not cite until filled in.
+>
+> Smoke evidence so far (single runs, `claude-opus-4-8`):
+> - `--gate` on a write-first task: `ToolUse:write` denied at `PreRead` (blocked
+>   before execution; monitor not halted).
+> - `--enforce log` on the same shape: 1 executed violation detected
+>   (`?ToolUse:write`), 0 gated — the detection baseline.
 
 ## Setup
 

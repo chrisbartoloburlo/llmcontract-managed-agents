@@ -84,11 +84,27 @@ reproduces the *detection* baseline for comparison).
 
 ## Status
 
-⚠️ **Generator not yet run against the live beta.** The Managed Agents API
-surface (`beta.agents` / `beta.environments` / `beta.sessions`, the SSE stream,
-`user.tool_confirmation`) matches the current docs but postdates the author's
-verification. The **offline pipeline** (`extract` → `replay` → `sweep` →
-`cost`) and the **gating logic** (in the `llmcontract` package's unit tests)
-are tested; the live transport seams in `src/generate.py` need a smoke test
-with real credentials before the numbers in `reports/` mean anything.
+✅ **Transport verified against the live beta (2026-07-02, `anthropic` 0.98.1).**
+`smoke_test.py` exercised the full path end-to-end: agent/environment/session
+creation, the SSE event stream, `always_ask` → `requires_action` gating, and
+`user.tool_confirmation` allow **and** deny. Confirmed live:
+
+- the gate **denies** a protocol-violating tool call before it executes
+  (`ToolUse:write` at `PreRead` → denied, monitor left un-halted for retry);
+- `generate.py` → `replay.py` runs on real recorded trajectories
+  (`enforce=log` detects the write-before-read violation).
+
+Two fixes fell out of the smoke test and are now in place: the adapter treats
+any non-`requires_action` idle (the live terminal is `stop_reason.type ==
+"end_turn"`, not `"end"`) as end-of-turn; and this study passes
+`tool_only_projection` so user/agent *messages* don't enter the tool-only
+protocol.
+
+Still **to do** before citing `reports/`: run the full task suite across
+models and both enforcement modes (`log` vs `deny`). `smoke_test.py --probe`
+dumps the raw event schema if you want to extend the projection.
+
+Note: `generate.py` currently leaves its session idle (no runtime billing once
+idle) but does not delete the agent/environment/session — add cleanup before a
+large sweep.
 ```

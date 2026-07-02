@@ -44,6 +44,8 @@ import anthropic
 from llmcontract import Monitor
 from llmcontract.integration.managed_agents import ManagedAgentsMonitor
 
+from src.extract import tool_only_projection
+
 
 BETA = "managed-agents-2026-04-01"
 
@@ -134,6 +136,7 @@ def run_task(
 
     gate = ManagedAgentsMonitor(
         client, session.id, monitor,
+        projection=tool_only_projection,   # study is scoped to the agent↔tool layer
         on_violation=enforce, on_event=on_event,
     )
 
